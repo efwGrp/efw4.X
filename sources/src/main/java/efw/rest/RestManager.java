@@ -11,6 +11,7 @@ import java.net.URL;
 import java.util.Map;
 
 import efw.framework;
+import efw.properties.PropertiesManager;
 
 /**
  * RESTサービスを管理するクラス。
@@ -38,6 +39,16 @@ public final class RestManager {
 
             // Restサービスを接続する
             httpConnection = (HttpURLConnection) restServiceURL.openConnection();
+            
+            // 【追加】タイムアウトを設定する（ミリ秒指定）
+            httpConnection.setConnectTimeout(
+        		PropertiesManager.getIntProperty(
+    				PropertiesManager.REST_CONNECT_TIMEOUT, 
+    				60000)); // 接続タイムアウト60秒
+            httpConnection.setReadTimeout(
+            		PropertiesManager.getIntProperty(
+    				PropertiesManager.REST_READ_TIMEOUT,
+    				60000)); // 読み込みタイムアウト60秒
 
             // アクセスタイプを設定する
             httpConnection.setRequestMethod(strMethod.toUpperCase());

@@ -193,6 +193,16 @@ public final class PropertiesManager {
 	 * 「efw.script.engine」の定数。
 	 */
 	public static final String SCRIPT_ENGINE="efw.script.engine";
+	/**
+	 * REST接続タイムアウト
+	 * 「rest.connect.timeout」の定数。
+	 */
+	public static final String REST_CONNECT_TIMEOUT="rest.connect.timeout";
+	/**
+	 * REST読取りタイムアウト
+	 * 「rest.read.timeout」の定数。
+	 */
+	public static final String REST_READ_TIMEOUT="rest.read.timeout";
 	
 	/**
 	 * プロパティ値を格納するプロパティオブジェクト。

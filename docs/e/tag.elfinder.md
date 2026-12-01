@@ -2,7 +2,8 @@
 
 elFinder is a popular web file manager. We've created a customized version based on [elFinder 2.1](https://studio-42.github.io/elFinder/) and included it in Efw as a tag. It must be used after the `Client` tag, which includes jQuery and jQuery UI. To protect system files like `Thumb.db`, all hidden files are not shown.
 
-![elFinder Tag Screenshot](../img/addition_tag_elfinder.png)
+![elFinder Tag Screenshot for PC](../img/addition_tag_elfinder_pc.png)
+![elFinder Tag Screenshot for MO](../img/addition_tag_elfinder_mo.png)
 
 ```jsp
 <%@ taglib prefix="efw" uri="efw" %>

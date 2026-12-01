@@ -2,7 +2,8 @@
 
 elFinder 是一个流行的 Web 文件管理器。我们基于 [elFinder 2.1](https://studio-42.github.io/elFinder/) 创建了一个定制版本，并将其作为标签包含在 Efw 中。它必须在 `Client` 标签之后使用，该标签包含 jQuery 和 jQuery UI。为了保护系统文件（如 `Thumb.db`），所有隐藏文件都将不会显示。
 
-![elFinder 标签截图](../img/addition_tag_elfinder.png)
+![elFinder 标签截图 PC](../img/addition_tag_elfinder_pc.png)
+![elFinder 标签截图 MO](../img/addition_tag_elfinder_mo.png)
 
 ```jsp
 <%@ taglib prefix="efw" uri="efw" %>
