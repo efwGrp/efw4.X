@@ -12,6 +12,10 @@ import jakarta.servlet.annotation.WebListener;
 @WebListener
 public class efwServletContextListener implements ServletContextListener {
 	/**
+	 * ダミーコンストラクタ
+	 */
+	public efwServletContextListener(){super();}
+	/**
 	 * 初期化
 	 * @param sce イベント。
 	 */

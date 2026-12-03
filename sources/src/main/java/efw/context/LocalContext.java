@@ -17,7 +17,7 @@ public class LocalContext implements EfwContext {
 	 * ダミーコンストラクタ
 	 */
 	public LocalContext(){
-		framework.initWLog("LocalContext inited.");
+		framework.initCLog("LocalContext inited.");
 	}
 	
 	/**

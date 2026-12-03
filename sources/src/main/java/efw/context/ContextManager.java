@@ -4,8 +4,7 @@ package efw.context;
 import javax.naming.InitialContext;
 import javax.naming.NameNotFoundException;
 import javax.naming.NamingException;
-
-import efw.framework;
+import javax.naming.NoInitialContextException;
 /**
  * コンテキストを管理するクラス。
  * @author kejun.chang
@@ -70,10 +69,14 @@ nettyThreads: 4
 			context = (EfwContext) new InitialContext()
 				.lookup("java:comp/env/efw/context");
 		} catch (NameNotFoundException e) {
-			//バッチの場合、また未定義の場合、名称見つからないエラーが発生する。
+			//また未定義の場合、名称見つからないエラーが発生する。
 			if (context==null) {
 				context=new LocalContext();
-				framework.initWLog("No EfwContext is defined in context.xml.");
+			}
+		} catch (NoInitialContextException e) {
+			//バッチの場合、名称見つからないエラーが発生する。
+			if (context==null) {
+				context=new LocalContext();
 			}
 		} catch(NamingException e) {
 			//ほかのエラーの場合、エラーを投げる。
