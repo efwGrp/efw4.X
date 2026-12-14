@@ -100,6 +100,22 @@ public final class PropertiesManager {
 	 *  「efw.logging.level」の定数。
 	 */
 	public static final String EFW_LOG_OUPUT_LEVEL = "efw.logging.level";
+	
+	/**
+	 * ヘッダチェックフラグ。
+	 *  「efw.header.check」の定数。
+	 */
+	public static final String EFW_HEADER_CHECK = "efw.header.check";
+	/**
+	 * チェック用ヘッダキー。
+	 * 「efw.header.key」の定数。
+	 */
+	public static final String EFW_HEADER_KEY ="efw.header.key";
+	/**
+	 * チェック用環境変数シークレットキー。
+	 * 「efw.env.secret」の定数。
+	 */
+	public static final String EFW_ENV_SECRET_KEY="efw.env.secret.key";
 	/**
 	 * ログインチェックフラグ。
 	 *  「efw.login.check」の定数。

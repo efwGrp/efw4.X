@@ -2,11 +2,14 @@
 package efw;
 
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 import java.util.regex.Pattern;
 
 import javax.servlet.Filter;
 import javax.servlet.FilterChain;
 import javax.servlet.FilterConfig;
+import javax.servlet.RequestDispatcher;
 import javax.servlet.ServletException;
 import javax.servlet.ServletRequest;
 import javax.servlet.ServletResponse;
@@ -56,54 +59,78 @@ public final class efwFilter implements Filter {
 		response.setCharacterEncoding(framework.SYSTEM_CHAR_SET);
 		String strRequestURI = ((HttpServletRequest) request).getRequestURI();
 		
-		//JSPではない場合、そのまま
-		if (strRequestURI.indexOf("efwServlet")>-1
-				||strRequestURI.indexOf("efwRestAPI")>-1){
-			response.setContentType("application/json");//efwServlet efwRestAPIのためです。jspなどの場合変更される
-			chain.doFilter(request, response);
-		}else if (strRequestURI.indexOf("uploadServlet")>-1
-				||strRequestURI.indexOf("downloadServlet")>-1
-				||strRequestURI.indexOf("previewServlet")>-1){
-			chain.doFilter(request, response);
-		}else if(	currentAuthBean.welcomePattern.matcher(strRequestURI).find()					//welcomeページ
-				||currentAuthBean.loginUrlPattern.matcher(strRequestURI).find()					//ログインページ
-				||currentAuthBean.systemErrorUrlPattern.matcher(strRequestURI).find()			//エラーページ
-				||currentAuthBean.clientMessagesUrlPattern.matcher(strRequestURI).find()		
-				||currentAuthBean.elFinderMessagesUrlPattern.matcher(strRequestURI).find()){
-			chain.doFilter(request, response);
-		}else if (strRequestURI.indexOf(".jsp")>-1){
-			EfwAuthBean currentAuthBean=efwFilter.getCurrentAuthBean();
-			if(currentAuthBean.loginCheck){//ログインチェック設定の場合
-				if(!currentAuthBean.outOfloginUrlPattern.matcher(strRequestURI).find()){//接続画面がログイン必要の場合
-					Object loginCheckValue=((HttpServletRequest) request).getSession().getAttribute(currentAuthBean.loginKey);
-					if(loginCheckValue==null || loginCheckValue.equals("")){//ログインしていない場合
-						((HttpServletResponse)response).sendRedirect(currentAuthBean.loginUrl);
-				        
-					}else if(currentAuthBean.authCheck){//ログインした、権限チェック必要の場合
-						boolean hasAuth=false;
-						for (String key : currentAuthBean.authCasePatternsMap.keySet()) {
-							String authCheckValue=(String)((HttpServletRequest) request).getSession().getAttribute(currentAuthBean.authKey);
-							Pattern authPattern=currentAuthBean.authCasePatternsMap.get(key).get(PropertiesManager.EFW_AUTH_AUTHPATTERN);
-							Pattern urlPattern=currentAuthBean.authCasePatternsMap.get(key).get(PropertiesManager.EFW_AUTH_URLPATTERN);
-							if(authPattern.matcher(authCheckValue).find()&&urlPattern.matcher(strRequestURI).find()){
-								hasAuth=true;
-								break;
+		//HTTPヘッダのチェック
+		boolean headerCheckOK=true;
+		if (currentAuthBean.headerCheck) {
+			HttpServletRequest httpReq = (HttpServletRequest) request;
+			String incomingSecret =httpReq.getHeader(currentAuthBean.headerKey);
+			String envSecret=currentAuthBean.envSecret;
+			if (envSecret!=null&&incomingSecret!=null) {
+				if (!MessageDigest.isEqual(
+						envSecret.getBytes(StandardCharsets.UTF_8), 
+						incomingSecret.getBytes(StandardCharsets.UTF_8)
+				)){
+					headerCheckOK=false;
+					RequestDispatcher dispatcher=httpReq.getRequestDispatcher(currentAuthBean.systemErrorUrl);
+					dispatcher.forward(request,response);
+				}
+			}else {
+				headerCheckOK=false;
+				RequestDispatcher dispatcher=httpReq.getRequestDispatcher(currentAuthBean.systemErrorUrl);
+				dispatcher.forward(request,response);
+			}
+		}
+		if (headerCheckOK) {
+			//JSPではない場合、そのまま
+			if (strRequestURI.indexOf("efwServlet")>-1
+					||strRequestURI.indexOf("efwRestAPI")>-1){
+				response.setContentType("application/json");//efwServlet efwRestAPIのためです。jspなどの場合変更される
+				chain.doFilter(request, response);
+			}else if (strRequestURI.indexOf("uploadServlet")>-1
+					||strRequestURI.indexOf("downloadServlet")>-1
+					||strRequestURI.indexOf("previewServlet")>-1){
+				chain.doFilter(request, response);
+			}else if(	currentAuthBean.welcomePattern.matcher(strRequestURI).find()					//welcomeページ
+					||currentAuthBean.loginUrlPattern.matcher(strRequestURI).find()					//ログインページ
+					||currentAuthBean.systemErrorUrlPattern.matcher(strRequestURI).find()			//エラーページ
+					||currentAuthBean.clientMessagesUrlPattern.matcher(strRequestURI).find()		
+					||currentAuthBean.elFinderMessagesUrlPattern.matcher(strRequestURI).find()){
+				chain.doFilter(request, response);
+			}else if (strRequestURI.indexOf(".jsp")>-1){
+				EfwAuthBean currentAuthBean=efwFilter.getCurrentAuthBean();
+				if(currentAuthBean.loginCheck){//ログインチェック設定の場合
+					if(!currentAuthBean.outOfloginUrlPattern.matcher(strRequestURI).find()){//接続画面がログイン必要の場合
+						Object loginCheckValue=((HttpServletRequest) request).getSession().getAttribute(currentAuthBean.loginKey);
+						if(loginCheckValue==null || loginCheckValue.equals("")){//ログインしていない場合
+							((HttpServletResponse)response).sendRedirect(currentAuthBean.loginUrl);
+					        
+						}else if(currentAuthBean.authCheck){//ログインした、権限チェック必要の場合
+							boolean hasAuth=false;
+							for (String key : currentAuthBean.authCasePatternsMap.keySet()) {
+								String authCheckValue=(String)((HttpServletRequest) request).getSession().getAttribute(currentAuthBean.authKey);
+								Pattern authPattern=currentAuthBean.authCasePatternsMap.get(key).get(PropertiesManager.EFW_AUTH_AUTHPATTERN);
+								Pattern urlPattern=currentAuthBean.authCasePatternsMap.get(key).get(PropertiesManager.EFW_AUTH_URLPATTERN);
+								if(authPattern.matcher(authCheckValue).find()&&urlPattern.matcher(strRequestURI).find()){
+									hasAuth=true;
+									break;
+								}
 							}
-						}
-						if(!hasAuth){//権限を持っていない場合
-							((HttpServletResponse)response).sendRedirect(currentAuthBean.systemErrorUrl);
-						}else{//権限をもっている場合
+							if(!hasAuth){//権限を持っていない場合
+								((HttpServletResponse)response).sendRedirect(currentAuthBean.systemErrorUrl);
+							}else{//権限をもっている場合
+								chain.doFilter(request, response);
+							}
+						}else{//ログインした、権限チェック未設定の場合
 							chain.doFilter(request, response);
 						}
-					}else{//ログインした、権限チェック未設定の場合
+					}else{//接続画面がログイン必要ない場合
 						chain.doFilter(request, response);
 					}
-				}else{//接続画面がログイン必要ない場合
+				}else{//ログインチェック未設定の場合
 					chain.doFilter(request, response);
 				}
-			}else{//ログインチェック未設定の場合
-				chain.doFilter(request, response);
 			}
+			
 		}
 		//remove req and resp from thread local
 		framework.removeRequest();

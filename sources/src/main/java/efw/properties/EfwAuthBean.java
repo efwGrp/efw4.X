@@ -33,6 +33,11 @@ public final class EfwAuthBean{
 		this.clientMessagesUrlPattern=Pattern.compile(this.clientMessagesUrl);
 		this.elFinderMessagesUrlPattern=Pattern.compile(this.elFinderMessagesUrl);
 		
+		this.headerCheck=PropertiesManager.getBooleanProperty(PropertiesManager.EFW_HEADER_CHECK,this.headerCheck);
+		this.headerKey=PropertiesManager.getProperty(PropertiesManager.EFW_HEADER_KEY, this.headerKey);
+		this.envSecretKey=PropertiesManager.getProperty(PropertiesManager.EFW_ENV_SECRET_KEY, this.envSecretKey);
+		this.envSecret=System.getenv(this.envSecretKey);
+		
 		this.authCheck=PropertiesManager.getBooleanProperty(PropertiesManager.EFW_AUTH_CHECK,this.authCheck);
 		framework.initCLog("authCheck = "+this.authCheck);
 		this.authKey=PropertiesManager.getProperty(PropertiesManager.EFW_AUTH_KEY, this.authKey);
@@ -73,6 +78,20 @@ public final class EfwAuthBean{
 			}
 		}		
 	}
+	/**
+	 * ヘッダチェック要否のフラグ
+	 */
+	public boolean headerCheck =false;
+	/**
+	 * ヘッダチェックキー
+	 */
+	public String headerKey="x-efw-origin-verify";
+	/**
+	 * 環境変数シークレットキー
+	 */
+	public String envSecretKey="x-efw-origin-verify";
+	
+	public String envSecret="";
 	/**
 	 * ログインチェック要否のフラグ。
 	 */
